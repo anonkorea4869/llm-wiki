@@ -12,12 +12,12 @@ pip install -r requirements.txt
 
 cp ../.env.example ../.env   # 루트 .env 에 ANTHROPIC_API_KEY 입력
 
-uvicorn app.main:app --reload --port 8000 --env-file ../.env
+uvicorn app.main:app --reload --port 3101 --env-file ../.env
 ```
 
 헬스체크 확인:
 
 ```bash
-curl http://localhost:8000/api/health
+curl http://localhost:3101/api/health
 # {"status":"ok"}
 ```
