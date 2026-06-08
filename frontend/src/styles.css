@@ -2,12 +2,18 @@
 body { margin: 0; font: 14px/1.55 -apple-system, system-ui, 'Apple SD Gothic Neo', sans-serif; color: #1d2330; background: #f6f7f9; }
 
 .app { display: flex; flex-direction: column; height: 100vh; }
-.topbar { display: flex; gap: 12px; align-items: center; padding: 8px 16px; background: #222a35; color: #fff; }
-.topbar .muted { color: #9fb0c3; font-size: 12px; margin-left: auto; }
-.topnav { display: flex; gap: 6px; }
-.topnav button { background: #2c3645; color: #cdd6e2; border-color: #3a4655; }
-.topnav button:hover:not(:disabled) { background: #3a4655; }
-.topnav button.active { background: #3f6fd6; color: #fff; border-color: #3f6fd6; }
+.topbar { display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 16px; color: #fff; background: linear-gradient(180deg, #2a313c, #232932); border-bottom: 1px solid #12161c; }
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 30px; height: 30px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: linear-gradient(135deg, #4571e0, #6d5ae0); box-shadow: 0 1px 3px #0006, inset 0 1px 0 #ffffff33; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.18; }
+.brand-text strong { font-size: 15px; font-weight: 600; letter-spacing: .01em; color: #f4f7fb; }
+.brand-sub { font-size: 11px; color: #93a1b4; letter-spacing: .01em; }
+
+.topnav { display: inline-flex; gap: 2px; margin-left: auto; padding: 3px; border-radius: 9px; background: #00000033; border: 1px solid #ffffff12; }
+.topnav button { background: transparent; border: 0; border-radius: 6px; padding: 5px 14px; font-size: 13px; font-weight: 500; color: #c2ccda; }
+.topnav button:hover:not(.active) { background: #ffffff14; color: #fff; }
+.topnav button.active { background: #3f6fd6; color: #fff; box-shadow: 0 1px 2px #0004; }
 .chat-wide { width: 100%; max-width: none; border-left: 0; border-right: 0; }
 .body { display: flex; flex: 1; min-height: 0; }
 
