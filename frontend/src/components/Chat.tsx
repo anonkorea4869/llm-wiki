@@ -83,7 +83,11 @@ export default function Chat({ onNavigate, wide }: Props) {
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>{t.text}</ReactMarkdown>
                     </div>
                   ) : (
-                    <span className="typing">답변 작성 중…</span>
+                    <span className="typing" role="status" aria-label="답변 작성 중">
+                      <span className="dot" />
+                      <span className="dot" />
+                      <span className="dot" />
+                    </span>
                   )}
                   {t.cites && t.cites.length > 0 && (
                     <div className="cites">
