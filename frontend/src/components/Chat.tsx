@@ -116,9 +116,9 @@ export default function Chat({ onNavigate, wide }: Props) {
             rows={1}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="위키에 대해 무엇이든 물어보세요 (Cmd/Ctrl+Enter 전송)"
+            placeholder="위키에 대해 무엇이든 물어보세요 (Shift+Enter 줄바꿈)"
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault()
                 ask()
               }
