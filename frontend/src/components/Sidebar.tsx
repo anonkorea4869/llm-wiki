@@ -38,6 +38,10 @@ function buildTree(pages: PageEntry[], dirs: string[]): DirNode {
   return root
 }
 
+// VSCode식 들여쓰기 가이드선 — depth 만큼 세로선 span 생성
+const indent = (depth: number) =>
+  Array.from({ length: depth }, (_, i) => <span key={i} className="indent-guide" />)
+
 interface Props {
   selected: string | null
   onSelect: (path: string) => void
@@ -51,6 +55,8 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
   const raw = useRaw()
   const upload = useUploadRaw()
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
+  const [pagesOpen, setPagesOpen] = useState(true)
+  const [rawOpen, setRawOpen] = useState(true)
   const [newDirParent, setNewDirParent] = useState<string | null>(null) // 인라인 폴더 입력 대상 ('' = 루트)
   const [newDirName, setNewDirName] = useState('')
   const [rawModule, setRawModule] = useState('')
@@ -67,6 +73,7 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
     })
 
   const openNewDir = (parent: string) => {
+    setPagesOpen(true)
     setCollapsed((s) => {
       const n = new Set(s)
       n.delete(parent) // 부모 폴더 펼쳐 입력칸이 보이게
@@ -90,8 +97,10 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
 
   const newDirInput = (parent: string, depth: number) =>
     newDirParent === parent ? (
-      <div className="tree-row" style={{ paddingLeft: depth * 14 + 8 }}>
-        <span className="tree-chevron" />
+      <div className="tree-row">
+        {indent(depth)}
+        <span className="twistie" />
+        <span className="ficon">📁</span>
         <input
           autoFocus
           className="newdir-input"
@@ -111,13 +120,10 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
     nodes.map((node) =>
       node.kind === 'dir' ? (
         <div key={'d:' + node.path}>
-          <div
-            className="tree-row tree-folder"
-            style={{ paddingLeft: depth * 14 + 8 }}
-            onClick={() => toggle(node.path)}
-            title={node.path}
-          >
-            <span className="tree-chevron">{collapsed.has(node.path) ? '▸' : '▾'}</span>
+          <div className="tree-row" onClick={() => toggle(node.path)} title={node.path}>
+            {indent(depth)}
+            <span className="twistie">{collapsed.has(node.path) ? '▸' : '▾'}</span>
+            <span className="ficon">{collapsed.has(node.path) ? '📁' : '📂'}</span>
             <span className="tree-name">{node.name}</span>
             <span className="tree-actions">
               <button
@@ -151,12 +157,12 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
         <div
           key={'f:' + node.path}
           className={'tree-row tree-file' + (node.path === selected ? ' active' : '')}
-          style={{ paddingLeft: depth * 14 + 8 }}
           onClick={() => onSelect(node.path)}
           title={node.path}
         >
-          <span className="tree-chevron" />
-          <span className="badge">{node.page.type}</span>
+          {indent(depth)}
+          <span className="twistie" />
+          <span className="ficon">📄</span>
           <span className="tree-name">{node.page.title}</span>
         </div>
       ),
@@ -164,59 +170,80 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
 
   return (
     <aside className="sidebar">
-      <div className="side-head">
-        <strong>페이지</strong>
+      <div className="side-head" onClick={() => setPagesOpen((o) => !o)}>
+        <span className="side-twistie">{pagesOpen ? '▾' : '▸'}</span>
+        <strong>탐색기</strong>
         <span className="head-actions">
-          <button title="새 페이지" onClick={() => onNew()}>
-            ＋ 페이지
+          <button
+            title="새 페이지"
+            onClick={(e) => {
+              e.stopPropagation()
+              onNew()
+            }}
+          >
+            ＋
           </button>
-          <button title="새 폴더" onClick={() => openNewDir('')}>
-            ＋ 폴더
+          <button
+            title="새 폴더"
+            onClick={(e) => {
+              e.stopPropagation()
+              openNewDir('')
+            }}
+          >
+            📁
           </button>
         </span>
       </div>
 
-      {pages.isLoading && <p className="muted">로딩…</p>}
-      {pages.error && <p className="err">목록 오류: {String(pages.error)}</p>}
-      {createDir.error && <p className="err">{String(createDir.error)}</p>}
-      <div className="tree">
-        {newDirInput('', 0)}
-        {renderNodes(tree.children, 0)}
-      </div>
+      {pagesOpen && (
+        <>
+          {pages.isLoading && <p className="side-msg muted">로딩…</p>}
+          {pages.error && <p className="side-msg err">목록 오류: {String(pages.error)}</p>}
+          {createDir.error && <p className="side-msg err">{String(createDir.error)}</p>}
+          <div className="tree">
+            {newDirInput('', 0)}
+            {renderNodes(tree.children, 0)}
+          </div>
+        </>
+      )}
 
-      <div className="side-head">
+      <div className="side-head" onClick={() => setRawOpen((o) => !o)}>
+        <span className="side-twistie">{rawOpen ? '▾' : '▸'}</span>
         <strong>raw (불변)</strong>
       </div>
-      {raw.data?.map((r) => (
-        <div key={r.path} className="raw-item" title={r.path}>
-          {r.path} <span className="muted">({r.size}B)</span>
-        </div>
-      ))}
-
-      <details className="raw-upload">
-        <summary>raw 추가</summary>
-        <input placeholder="module (예: systemd)" value={rawModule} onChange={(e) => setRawModule(e.target.value)} />
-        <input placeholder="filename (예: note.md)" value={rawName} onChange={(e) => setRawName(e.target.value)} />
-        <textarea placeholder="내용" value={rawBody} onChange={(e) => setRawBody(e.target.value)} />
-        <button
-          disabled={!rawModule || !rawName || upload.isPending}
-          onClick={() =>
-            upload.mutate(
-              { module: rawModule, filename: rawName, content: rawBody },
-              {
-                onSuccess: () => {
-                  setRawModule('')
-                  setRawName('')
-                  setRawBody('')
-                },
-              },
-            )
-          }
-        >
-          업로드
-        </button>
-        {upload.error && <p className="err">{String(upload.error)}</p>}
-      </details>
+      {rawOpen && (
+        <>
+          {raw.data?.map((r) => (
+            <div key={r.path} className="raw-item" title={r.path}>
+              {r.path} <span className="muted">({r.size}B)</span>
+            </div>
+          ))}
+          <details className="raw-upload">
+            <summary>raw 추가</summary>
+            <input placeholder="module (예: systemd)" value={rawModule} onChange={(e) => setRawModule(e.target.value)} />
+            <input placeholder="filename (예: note.md)" value={rawName} onChange={(e) => setRawName(e.target.value)} />
+            <textarea placeholder="내용" value={rawBody} onChange={(e) => setRawBody(e.target.value)} />
+            <button
+              disabled={!rawModule || !rawName || upload.isPending}
+              onClick={() =>
+                upload.mutate(
+                  { module: rawModule, filename: rawName, content: rawBody },
+                  {
+                    onSuccess: () => {
+                      setRawModule('')
+                      setRawName('')
+                      setRawBody('')
+                    },
+                  },
+                )
+              }
+            >
+              업로드
+            </button>
+            {upload.error && <p className="err">{String(upload.error)}</p>}
+          </details>
+        </>
+      )}
     </aside>
   )
 }
