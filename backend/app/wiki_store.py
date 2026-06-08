@@ -87,12 +87,14 @@ def read_page(rel: str) -> dict:
     p = _resolve(rel)
     if not p.is_file():
         raise FileNotFoundError(rel)
-    post = frontmatter.load(str(p))
+    text = p.read_text(encoding="utf-8")
+    post = frontmatter.loads(text)
     return {
         "path": _rel(p),
         "frontmatter": post.metadata,
         "body": post.content,
         "links": extract_links(post.content),
+        "source": text,  # frontmatter 포함 원본 — 에디터 편집용
     }
 
 
