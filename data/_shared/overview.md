@@ -1,44 +1,30 @@
 ---
 type: overview
 audience: newcomer
-title: 시스템 전체 지도
-owners: [arch-team]
+title: 서비스 관리(init 시스템) 전체 지도
+owners: [platform-team]
 status: stable
-tags: [architecture, modules, overview]
-aliases: [전체구조, 시스템맵]
+tags: [init, service, supervision, systemd, openrc]
 updated: 2026-06-08
 ---
 
-# 시스템 전체 지도
+# 서비스 관리(init 시스템) 전체 지도
 
-## 모듈 구성
+리눅스에서 부팅을 마친 뒤 PID 1로 떠서 **서비스(데몬)를 시작·감시·종료**하는 계층을 init 시스템이라 한다.
+같은 목표(서비스 수퍼비전)를 서로 다른 설계로 구현한 여러 모듈이 공존한다.
 
-이 시스템은 도메인별로 독립된 모듈로 구성된다. 각 모듈은 자체 API를 공개하고 이벤트 버스로 연계한다.
+## 모듈 지도
 
-| 모듈 | 역할 |
-|---|---|
-| [[auth]] | 사용자 인증·인가, 토큰 발급·검증 |
-| [[payments]] | 결제 수납·취소·환불, PG 연동 |
-| [[ledger]] | 수입·지출 원장 기록, 정산 |
-| [[notification]] | 이메일·SMS·푸시 알림 발송 |
-| [[orders]] | 주문 생성·상태 관리 |
+| 모듈 | 성격 | 특징 |
+|---|---|---|
+| [[systemd]] | 선언적·통합형 | unit 파일, 의존성 그래프, 소켓 활성화, cgroup 통합. 주류 배포판 기본 |
+| [[openrc]] | 스크립트·경량형 | 의존성 기반 셸 스크립트. 보통 sysvinit/busybox-init 위에서 동작 |
 
-## 주요 연계 흐름
+두 모듈 모두 [[service-supervision]] 공통 개념(상태 모델·의존성·재시작 정책)을 구현한다.
+모듈 간 계약과 차이는 각 모듈 interface 문서에서 비교한다([[systemd/interface]], [[openrc/interface]]).
 
-```
-[고객]
-  │ 구매
-  ▼
-[orders] ──주문 생성──▶ [payments] ──결제 완료 이벤트──▶ [notification]
-                              │
-                              ▼
-                          [ledger]   ←── 원장 기록
-```
+## 어디서부터 볼까
 
-[[payments]]는 [[auth]]로 요청을 인증하고, 완료 후 [[ledger]]와 [[notification]]에 결과를 전달한다. 상세 계약은 [[payments/interface]] 참조.
-
-## 공통 개념
-
-시스템 전반에서 공유하는 설계 패턴·용어는 `_shared/concepts/` 아래 관리한다.
-
-- [[idempotency]] — 멱등성: 중복 요청을 안전하게 처리하는 패턴. [[payments]] 등 모든 쓰기 API에 적용.
+- **신입**: 각 모듈 overview → [[service-supervision]]
+- **개발자**: [[systemd/interface]] · [[openrc/interface]] (서비스 선언 방식 비교)
+- **엔지니어**: [[systemd/guide]] · [[openrc/guide]] (운영·트러블슈팅)
