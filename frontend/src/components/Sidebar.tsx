@@ -42,6 +42,15 @@ function buildTree(pages: PageEntry[], dirs: string[]): DirNode {
 const indent = (depth: number) =>
   Array.from({ length: depth }, (_, i) => <span key={i} className="indent-guide" />)
 
+// 페이지 타입별 액센트 색 (디자인 시안 TYPE_COLOR)
+const TYPE_COLOR: Record<string, string> = {
+  overview: 'var(--info)', interface: 'var(--violet)', guide: 'var(--ok)',
+  case: 'var(--rose)', feature: 'var(--teal)', concept: 'var(--warn)', raw: 'var(--ink-4)',
+}
+const TypeDot = ({ t }: { t: string | null }) => (
+  <span className="type-dot" style={{ background: TYPE_COLOR[t ?? ''] || 'var(--ink-4)' }} />
+)
+
 // 액션 아이콘 — "새 파일"·"새 폴더" 모두 +가 붙은 단색 라인 아이콘으로 통일(VSCode식)
 const iconProps = {
   viewBox: '0 0 16 16',
@@ -125,7 +134,7 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
       <div className="tree-row">
         {indent(depth)}
         <span className="twistie" />
-        <span className="ficon">📁</span>
+        <span className="dir-glyph open">▽</span>
         <input
           autoFocus
           className="newdir-input"
@@ -145,10 +154,12 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
     nodes.map((node) =>
       node.kind === 'dir' ? (
         <div key={'d:' + node.path}>
-          <div className="tree-row" onClick={() => toggle(node.path)} title={node.path}>
+          <div className="tree-row tree-dir" onClick={() => toggle(node.path)} title={node.path}>
             {indent(depth)}
             <span className="twistie">{collapsed.has(node.path) ? '▸' : '▾'}</span>
-            <span className="ficon">{collapsed.has(node.path) ? '📁' : '📂'}</span>
+            <span className={'dir-glyph' + (collapsed.has(node.path) ? '' : ' open')}>
+              {collapsed.has(node.path) ? '▷' : '▽'}
+            </span>
             <span className="tree-name">{node.name}</span>
             <span className="tree-actions">
               <button
@@ -187,7 +198,7 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
         >
           {indent(depth)}
           <span className="twistie" />
-          <span className="ficon">📄</span>
+          <TypeDot t={node.page.type} />
           <span className="tree-name">{node.page.title}</span>
         </div>
       ),

@@ -50,17 +50,20 @@ export default function Editor({ path, initialPath, onSaved, onDeleted, onCancel
         )}
         <span className="spacer" />
         <button
+          className="btn primary"
           onClick={() => save.mutate({ path: targetPath, content }, { onSuccess: () => onSaved(targetPath) })}
           disabled={save.isPending || !targetPath.endsWith('.md')}
         >
           저장
         </button>
         {!isNew && (
-          <button onClick={() => del.mutate(path!, { onSuccess: onDeleted })} disabled={del.isPending}>
+          <button className="btn" onClick={() => del.mutate(path!, { onSuccess: onDeleted })} disabled={del.isPending}>
             삭제
           </button>
         )}
-        <button onClick={onCancel}>취소</button>
+        <button className="btn" onClick={onCancel}>
+          취소
+        </button>
       </div>
       {(save.error || del.error) && <p className="err">{String(save.error || del.error)}</p>}
       <div className="editor-split">
