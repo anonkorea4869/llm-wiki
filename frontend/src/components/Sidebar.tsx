@@ -42,6 +42,31 @@ function buildTree(pages: PageEntry[], dirs: string[]): DirNode {
 const indent = (depth: number) =>
   Array.from({ length: depth }, (_, i) => <span key={i} className="indent-guide" />)
 
+// 액션 아이콘 — "새 파일"·"새 폴더" 모두 +가 붙은 단색 라인 아이콘으로 통일(VSCode식)
+const iconProps = {
+  viewBox: '0 0 16 16',
+  width: 14,
+  height: 14,
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.1,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+}
+const NewFileIcon = () => (
+  <svg {...iconProps}>
+    <path d="M8.5 1.75H4A.75.75 0 0 0 3.25 2.5v11a.75.75 0 0 0 .75.75h8a.75.75 0 0 0 .75-.75V6L8.5 1.75Z" />
+    <path d="M8.5 1.75V6h4.25" />
+    <path d="M8 8.25v3.5M6.25 10h3.5" />
+  </svg>
+)
+const NewFolderIcon = () => (
+  <svg {...iconProps}>
+    <path d="M1.75 12.75V4a.75.75 0 0 1 .75-.75h3.4l1.5 1.5h6.35a.75.75 0 0 1 .75.75v7.25a.5.5 0 0 1-.5.5H2.25a.5.5 0 0 1-.5-.5Z" />
+    <path d="M8 7.5v3.5M6.25 9.25h3.5" />
+  </svg>
+)
+
 interface Props {
   selected: string | null
   onSelect: (path: string) => void
@@ -133,7 +158,7 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
                   onNew(node.path + '/')
                 }}
               >
-                ＋
+                <NewFileIcon />
               </button>
               <button
                 title="이 폴더에 새 폴더"
@@ -142,7 +167,7 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
                   openNewDir(node.path)
                 }}
               >
-                📁
+                <NewFolderIcon />
               </button>
             </span>
           </div>
@@ -181,7 +206,7 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
               onNew()
             }}
           >
-            ＋
+            <NewFileIcon />
           </button>
           <button
             title="새 폴더"
@@ -190,7 +215,7 @@ export default function Sidebar({ selected, onSelect, onNew }: Props) {
               openNewDir('')
             }}
           >
-            📁
+            <NewFolderIcon />
           </button>
         </span>
       </div>

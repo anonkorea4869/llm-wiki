@@ -27,7 +27,7 @@ button:disabled { opacity: .5; cursor: default; }
 .side-twistie { width: 14px; flex: none; text-align: center; font-size: 10px; color: #cccccc; }
 .head-actions { display: flex; gap: 1px; flex: none; opacity: 0; }
 .side-head:hover .head-actions { opacity: 1; }
-.head-actions button { border: 0; background: none; color: #cccccc; font-size: 13px; line-height: 1; padding: 2px 4px; border-radius: 4px; }
+.head-actions button { display: inline-flex; align-items: center; border: 0; background: none; color: #cccccc; line-height: 1; padding: 2px 4px; border-radius: 4px; }
 .head-actions button:hover:not(:disabled) { background: #ffffff1a; }
 .side-msg { margin: 2px 12px; font-size: 12px; }
 
@@ -41,7 +41,7 @@ button:disabled { opacity: .5; cursor: default; }
 .tree-name { overflow: hidden; text-overflow: ellipsis; }
 .tree-actions { display: flex; gap: 1px; margin-left: auto; padding-left: 6px; flex: none; opacity: 0; }
 .tree-row:hover .tree-actions { opacity: 1; }
-.tree-actions button { border: 0; background: none; color: #cccccc; font-size: 12px; line-height: 1; padding: 2px 4px; border-radius: 4px; }
+.tree-actions button { display: inline-flex; align-items: center; border: 0; background: none; color: #cccccc; line-height: 1; padding: 2px 4px; border-radius: 4px; }
 .tree-actions button:hover:not(:disabled) { background: #ffffff26; }
 .newdir-input { flex: 1; min-width: 0; background: #3c3c3c; color: #cccccc; border: 1px solid #007fd4; border-radius: 2px; padding: 1px 4px; font: inherit; }
 .sidebar .err { color: #f48771; }
