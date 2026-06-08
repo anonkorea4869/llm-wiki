@@ -50,7 +50,7 @@ export default function App() {
         </div>
         <nav className="topnav">
           <button className={view === 'wiki' ? 'active' : ''} onClick={() => navigate('wiki')}>
-            위키 / 관리
+            위키
           </button>
           <button className={view === 'llm' ? 'active' : ''} onClick={() => navigate('llm')}>
             질의
@@ -59,7 +59,7 @@ export default function App() {
       </header>
 
       {view === 'wiki' ? (
-        <div className="body">
+        <div className="body" key="wiki">
           <Sidebar selected={selected} onSelect={openPage} onNew={newPage} />
           <main className="main">
             {mode === 'empty' && (
@@ -95,7 +95,7 @@ export default function App() {
           </main>
         </div>
       ) : (
-        <div className="body query-body">
+        <div className="body query-body" key="llm">
           <Chat wide onNavigate={openPage} />
         </div>
       )}
