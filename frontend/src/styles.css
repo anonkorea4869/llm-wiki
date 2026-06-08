@@ -18,7 +18,7 @@ body { margin: 0; font: 14px/1.55 -apple-system, system-ui, 'Apple SD Gothic Neo
 .topnav button:hover:not(.active) { color: #eaf0f8; }
 .topnav button.active { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .seg-indicator { transition: none; } }
-.chat-wide { width: 100%; max-width: none; border-left: 0; border-right: 0; }
+.chat.chat-wide { flex: 1; width: auto; min-width: 0; max-width: none; border-left: 0; border-right: 0; }
 .body { display: flex; flex: 1; min-height: 0; }
 
 .sidebar { width: 280px; border-right: 1px solid #1a1a1a; overflow: auto; padding: 0; background: #252526; color: #cccccc; font-size: 13px; }
