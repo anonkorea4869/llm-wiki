@@ -48,7 +48,8 @@ export default function App() {
             <span className="brand-sub">사내 모듈 위키 · 인용 질의응답</span>
           </span>
         </div>
-        <nav className="topnav">
+        <nav className="topnav" data-view={view}>
+          <span className="seg-indicator" aria-hidden="true" />
           <button className={view === 'wiki' ? 'active' : ''} onClick={() => navigate('wiki')}>
             위키
           </button>
