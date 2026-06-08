@@ -10,9 +10,9 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-cp .env.example .env   # 필요 시 값 수정
+cp ../.env.example ../.env   # 루트 .env 에 ANTHROPIC_API_KEY 입력
 
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8000 --env-file ../.env
 ```
 
 헬스체크 확인:
