@@ -23,7 +23,7 @@ body { margin: 0; font: 14px/1.55 -apple-system, system-ui, 'Apple SD Gothic Neo
 
 .sidebar { width: 280px; border-right: 1px solid #1a1a1a; overflow: auto; padding: 0; background: #252526; color: #cccccc; font-size: 13px; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
-.chat { width: 360px; border-left: 1px solid #e1e5ea; display: flex; flex-direction: column; background: #fff; min-height: 0; }
+.chat { width: 360px; border-left: 1px solid #e1e5ea; display: flex; flex-direction: column; background: #faf9f5; min-height: 0; }
 
 .muted { color: #8a93a3; }
 .err { color: #c0392b; font-size: 13px; white-space: pre-wrap; }
@@ -87,8 +87,32 @@ button:disabled { opacity: .5; cursor: default; }
 .editor-pane > div, .editor-pane .cm-editor { height: 100%; }
 .preview-pane { flex: 1; min-width: 0; overflow: auto; }
 
-.chat-answer { flex: 1; min-height: 0; overflow: auto; }
-.cites { padding: 6px 12px; border-top: 1px solid #eee; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.cite-chip { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.chat-input { display: flex; gap: 6px; padding: 10px; border-top: 1px solid #e1e5ea; }
-.chat-input textarea { flex: 1; height: 54px; resize: vertical; padding: 6px; border: 1px solid #cdd3db; border-radius: 6px; font: inherit; }
+/* 질의 — Claude 채팅 참고 (중앙 정렬 스레드 + 하단 둥근 입력창) */
+.chat-scroll { flex: 1; min-height: 0; overflow: auto; }
+.chat-thread { max-width: 760px; margin: 0 auto; padding: 28px 20px 12px; display: flex; flex-direction: column; gap: 22px; }
+
+.chat-empty { text-align: center; padding: 12vh 0 0; color: #3d3d3a; }
+.chat-empty .spark { font-size: 26px; color: #c96442; }
+.chat-empty h2 { margin: 10px 0 4px; font-size: 22px; font-weight: 600; }
+
+.msg { display: flex; }
+.msg.user { justify-content: flex-end; }
+.msg.user .bubble { max-width: 80%; background: #f0eee6; border: 1px solid #e7e3d8; border-radius: 16px; padding: 10px 15px; white-space: pre-wrap; word-break: break-word; }
+.msg.assistant { gap: 12px; align-items: flex-start; }
+.msg.assistant .avatar { flex: none; width: 26px; height: 26px; margin-top: 2px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #c96442; color: #fff; font-size: 14px; }
+.msg-body { flex: 1; min-width: 0; }
+.msg-body .markdown { padding: 0; }
+.typing { color: #8a8a82; }
+.chat-err { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+
+.cites { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cite-chip { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; background: #fff; border: 1px solid #e0ddd2; border-radius: 999px; padding: 2px 9px; color: #5b5b54; }
+.cite-chip:hover:not(:disabled) { background: #f3f1ea; }
+
+.composer-wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 6px 20px 14px; }
+.composer { display: flex; align-items: flex-end; gap: 8px; background: #fff; border: 1px solid #ddd9cd; border-radius: 18px; padding: 8px 8px 8px 16px; box-shadow: 0 2px 10px #0000000d; }
+.composer textarea { flex: 1; border: 0; outline: none; resize: none; background: none; font: inherit; line-height: 1.5; padding: 6px 0; max-height: 200px; }
+.send { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center; background: #c96442; color: #fff; }
+.send:hover:not(:disabled) { background: #b9573a; }
+.send:disabled { background: #e4ded2; color: #b6b1a3; opacity: 1; }
+.composer-hint { text-align: center; font-size: 11px; margin: 6px 0 0; }
