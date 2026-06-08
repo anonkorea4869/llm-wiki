@@ -7,9 +7,10 @@ import type { Citations } from '../types'
 
 interface Props {
   onNavigate: (path: string) => void
+  wide?: boolean
 }
 
-export default function Chat({ onNavigate }: Props) {
+export default function Chat({ onNavigate, wide }: Props) {
   const [q, setQ] = useState('')
   const [answer, setAnswer] = useState('')
   const [cites, setCites] = useState<string[]>([])
@@ -34,7 +35,7 @@ export default function Chat({ onNavigate }: Props) {
   }
 
   return (
-    <aside className="chat">
+    <aside className={'chat' + (wide ? ' chat-wide' : '')}>
       <div className="side-head">
         <strong>질의 (인용 답변)</strong>
       </div>

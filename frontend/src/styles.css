@@ -2,8 +2,13 @@
 body { margin: 0; font: 14px/1.55 -apple-system, system-ui, 'Apple SD Gothic Neo', sans-serif; color: #1d2330; background: #f6f7f9; }
 
 .app { display: flex; flex-direction: column; height: 100vh; }
-.topbar { display: flex; gap: 12px; align-items: baseline; padding: 10px 16px; background: #222a35; color: #fff; }
-.topbar .muted { color: #9fb0c3; font-size: 12px; }
+.topbar { display: flex; gap: 12px; align-items: center; padding: 8px 16px; background: #222a35; color: #fff; }
+.topbar .muted { color: #9fb0c3; font-size: 12px; margin-left: auto; }
+.topnav { display: flex; gap: 6px; }
+.topnav button { background: #2c3645; color: #cdd6e2; border-color: #3a4655; }
+.topnav button:hover:not(:disabled) { background: #3a4655; }
+.topnav button.active { background: #3f6fd6; color: #fff; border-color: #3f6fd6; }
+.chat-wide { width: 100%; max-width: none; border-left: 0; border-right: 0; }
 .body { display: flex; flex: 1; min-height: 0; }
 
 .sidebar { width: 280px; border-right: 1px solid #e1e5ea; overflow: auto; padding: 10px; background: #fff; }
