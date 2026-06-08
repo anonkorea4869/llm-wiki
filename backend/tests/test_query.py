@@ -13,14 +13,16 @@ def test_query_without_key_yields_error_event(monkeypatch):
     assert "event: error" in r.text
 
 
-def test_parse_citations_dedup():
-    txt = ("환불 가능 (출처: modules/payments/features/refund.md). "
-           "또 (출처: modules/payments/guide.md §5). "
-           "중복 (출처: modules/payments/guide.md §5).")
+def test_parse_citations_splits_strips_dedup():
+    txt = ("A (출처: `modules/systemd/guide.md`, `modules/systemd/interface.md`). "
+           "B (출처: modules/systemd/guide.md). "
+           "C (출처: modules/systemd/raw/systemd-service-man.md §[Unit]).")
     cites = pipelines.parse_citations(txt)
-    assert "modules/payments/features/refund.md" in cites
-    assert "modules/payments/guide.md §5" in cites
-    assert len(cites) == 2
+    assert cites == [
+        "modules/systemd/guide.md",
+        "modules/systemd/interface.md",
+        "modules/systemd/raw/systemd-service-man.md §[Unit]",
+    ]
 
 
 def test_run_tool_dispatch():

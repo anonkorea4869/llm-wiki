@@ -11,13 +11,15 @@ _CITATION_RE = re.compile(r"\(출처:\s*([^)]+)\)")
 
 
 def parse_citations(text: str) -> list[str]:
+    """(출처: a, `b`, c §3) 마커를 개별 경로로 분리·정규화(백틱 제거, 콤마 분리, 중복 제거)."""
     seen: set[str] = set()
     out: list[str] = []
-    for m in _CITATION_RE.findall(text):
-        c = m.strip()
-        if c and c not in seen:
-            seen.add(c)
-            out.append(c)
+    for marker in _CITATION_RE.findall(text):
+        for part in marker.split(","):
+            c = part.strip().strip("`").strip()
+            if c and c not in seen:
+                seen.add(c)
+                out.append(c)
     return out
 
 
