@@ -22,7 +22,7 @@ payments 모듈은 고객의 구매 대금을 PG(Payment Gateway)를 통해 수�
 |---|---|
 | 결제 요청 | 고객이 상품/서비스 구매를 위해 금액·수단을 선택하는 행위 |
 | PG 연동 | 외부 PG사(토스페이먼츠, KG이니시스 등)에 카드·계좌 처리를 위임 |
-| 웹훅 수신 | PG가 결제 완료·실패·취소 결과를 서버로 비동기 통보 (출처: [[payments/raw/pg-webhook-spec]]) |
+| 웹훅 수신 | PG가 결제 완료·실패·취소 결과를 서버로 비동기 통보 (출처: modules/payments/raw/pg-webhook-spec.md) |
 | 멱등 처리 | 동일 요청이 중복 수신돼도 단 한 번만 처리 — [[idempotency]] 참조 |
 | 정산 | 수납 금액을 [[ledger]] 모듈로 전달해 원장에 기록 |
 

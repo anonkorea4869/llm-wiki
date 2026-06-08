@@ -24,7 +24,7 @@ updated: 2026-06-08
 
 1. `PG_SECRET_KEY`가 프로덕션 키로 교체됐는지 확인
 2. PG 콘솔에서 웹훅 URL이 `https://<host>/webhooks/pg` 로 등록됐는지 확인
-3. 웹훅 서명 검증 ON 상태인지 확인 (출처: [[payments/raw/pg-webhook-spec]] §3)
+3. 웹훅 서명 검증 ON 상태인지 확인 (출처: modules/payments/raw/pg-webhook-spec.md §3)
 4. Redis 멱등 키 캐시가 정상 동작하는지 확인
 
 ## 트러블슈팅
@@ -41,7 +41,7 @@ updated: 2026-06-08
 
 ### 환불 실패
 
-- PG 측 부분환불 불가 카드인지 확인 (출처: [[payments/raw/pg-webhook-spec]] §5)
+- PG 측 부분환불 불가 카드인지 확인 (출처: modules/payments/raw/pg-webhook-spec.md §5)
 - `payment.status`가 `completed`인지 확인 — 다른 상태에서는 환불 API가 `409` 반환
 
 ## 모니터링

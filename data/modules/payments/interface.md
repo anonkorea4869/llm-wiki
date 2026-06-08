@@ -18,7 +18,7 @@ updated: 2026-06-08
 | 인바운드 | [[auth]] | 결제 요청 시 `Authorization: Bearer <token>` 검증을 auth에 위임 |
 | 아웃바운드 | [[ledger]] | 결제 완료·환불 시 `POST /ledger/entries` 로 원장 기록 전달 |
 | 아웃바운드 | [[notification]] | 결제 완료·실패 시 이벤트 발행 → notification이 영수증·알림 발송 |
-| 외부 | PG(토스페이먼츠) | REST API + 웹훅 비동기 수신 (출처: [[payments/raw/pg-webhook-spec]]) |
+| 외부 | PG(토스페이먼츠) | REST API + 웹훅 비동기 수신 (출처: modules/payments/raw/pg-webhook-spec.md) |
 
 ## 공개 API
 

@@ -36,12 +36,12 @@ Authorization: Bearer <token>
 
 1. 요청 수신 → 멱등 키 검사 ([[idempotency]] 규칙 적용)
 2. `payment.status == completed` 검증
-3. PG `POST /cancel` 호출 (출처: [[payments/raw/pg-webhook-spec]] §5)
+3. PG `POST /cancel` 호출 (출처: modules/payments/raw/pg-webhook-spec.md §5)
 4. PG 웹훅 `payment.refunded` 수신 후 상태를 `refunded` 로 갱신
 5. [[ledger]]에 역분개 기록, [[notification]]에 `payment.refunded` 이벤트 발행
 
 ## 제약
 
-- PG별 부분환불 지원 여부가 다름 (출처: [[payments/raw/pg-webhook-spec]] §5.2)
+- PG별 부분환불 지원 여부가 다름 (출처: modules/payments/raw/pg-webhook-spec.md §5.2)
 - 결제 후 180일 초과 건은 PG 정책상 환불 불가
 - 이미 환불된 건의 중복 요청: 멱등 키가 동일하면 기존 결과 반환, 다른 키면 `409`

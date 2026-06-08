@@ -24,7 +24,7 @@ updated: 2026-06-08
 
 ## 적용 모듈
 
-- [[payments]] — 결제 요청·환불 모두 `idempotency_key` 필수 (출처: [[payments/interface]])
+- [[payments]] — 결제 요청·환불 모두 `idempotency_key` 필수 (출처: modules/payments/interface.md)
 - 기타 쓰기 API를 제공하는 모든 모듈에 동일 규칙 적용 권고
 
 ## 장애 사례
