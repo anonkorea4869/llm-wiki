@@ -58,47 +58,48 @@ export default function App() {
         </nav>
       </header>
 
-      {view === 'wiki' ? (
-        <div className="body" key="wiki">
-          <Sidebar selected={selected} onSelect={openPage} onNew={newPage} />
-          <main className="main">
-            {mode === 'empty' && (
-              <div className="center empty">
-                <p className="muted">왼쪽에서 페이지를 선택하거나 새로 만드세요.</p>
-              </div>
-            )}
-            {mode === 'read' && selected && (
-              <PageView path={selected} onNavigate={openPage} onEdit={() => setMode('edit')} />
-            )}
-            {mode === 'edit' && selected && (
-              <Editor
-                path={selected}
-                onNavigate={openPage}
-                onSaved={openPage}
-                onDeleted={() => {
-                  setSelected(null)
-                  setMode('empty')
-                }}
-                onCancel={() => setMode('read')}
-              />
-            )}
-            {mode === 'new' && (
-              <Editor
-                path={null}
-                initialPath={newInitial}
-                onNavigate={openPage}
-                onSaved={openPage}
-                onDeleted={() => {}}
-                onCancel={() => setMode('empty')}
-              />
-            )}
-          </main>
+      <div className="view-clip">
+        <div className="views" data-view={view}>
+          <section className="view-panel">
+            <Sidebar selected={selected} onSelect={openPage} onNew={newPage} />
+            <main className="main">
+              {mode === 'empty' && (
+                <div className="center empty">
+                  <p className="muted">왼쪽에서 페이지를 선택하거나 새로 만드세요.</p>
+                </div>
+              )}
+              {mode === 'read' && selected && (
+                <PageView path={selected} onNavigate={openPage} onEdit={() => setMode('edit')} />
+              )}
+              {mode === 'edit' && selected && (
+                <Editor
+                  path={selected}
+                  onNavigate={openPage}
+                  onSaved={openPage}
+                  onDeleted={() => {
+                    setSelected(null)
+                    setMode('empty')
+                  }}
+                  onCancel={() => setMode('read')}
+                />
+              )}
+              {mode === 'new' && (
+                <Editor
+                  path={null}
+                  initialPath={newInitial}
+                  onNavigate={openPage}
+                  onSaved={openPage}
+                  onDeleted={() => {}}
+                  onCancel={() => setMode('empty')}
+                />
+              )}
+            </main>
+          </section>
+          <section className="view-panel">
+            <Chat wide onNavigate={openPage} />
+          </section>
         </div>
-      ) : (
-        <div className="body query-body" key="llm">
-          <Chat wide onNavigate={openPage} />
-        </div>
-      )}
+      </div>
     </div>
   )
 }

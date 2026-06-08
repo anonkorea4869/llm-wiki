@@ -15,9 +15,12 @@ body { margin: 0; font: 14px/1.55 -apple-system, system-ui, 'Apple SD Gothic Neo
 .topnav button:hover:not(.active) { background: #ffffff14; color: #fff; }
 .topnav button.active { background: #3f6fd6; color: #fff; box-shadow: 0 1px 2px #0004; }
 .chat-wide { width: 100%; max-width: none; border-left: 0; border-right: 0; }
-.body { display: flex; flex: 1; min-height: 0; animation: viewIn .22s ease backwards; }
-@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .body { animation: none; } }
+/* 좌우 슬라이드 뷰 전환 — 두 패널을 나란히 둔 트랙을 통째로 translateX */
+.view-clip { flex: 1; min-height: 0; overflow: hidden; }
+.views { display: flex; height: 100%; width: 200%; transition: transform .3s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+.views[data-view="llm"] { transform: translateX(-50%); }
+.view-panel { width: 50%; height: 100%; display: flex; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .views { transition: none; } }
 
 .sidebar { width: 280px; border-right: 1px solid #1a1a1a; overflow: auto; padding: 0; background: #252526; color: #cccccc; font-size: 13px; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
