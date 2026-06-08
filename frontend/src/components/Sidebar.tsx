@@ -1,56 +1,188 @@
 import { useState } from 'react'
 
-import { usePages, useRaw, useUploadRaw } from '../hooks'
+import { useCreateDir, useDirs, usePages, useRaw, useUploadRaw } from '../hooks'
 import type { PageEntry } from '../types'
 
-function groupByModule(pages: PageEntry[]): [string, PageEntry[]][] {
-  const groups: Record<string, PageEntry[]> = {}
-  for (const p of pages) {
-    const key = p.module ?? '_shared'
-    ;(groups[key] ??= []).push(p)
+type FileNode = { kind: 'file'; name: string; path: string; page: PageEntry }
+type DirNode = { kind: 'dir'; name: string; path: string; children: TreeNode[] }
+type TreeNode = FileNode | DirNode
+
+// 페이지 경로 + 디렉토리 목록(빈 폴더 포함)으로 계층 트리 구성. 폴더 먼저·이름순 정렬.
+function buildTree(pages: PageEntry[], dirs: string[]): DirNode {
+  const root: DirNode = { kind: 'dir', name: '', path: '', children: [] }
+  const index = new Map<string, DirNode>([['', root]])
+
+  const ensureDir = (path: string): DirNode => {
+    const hit = index.get(path)
+    if (hit) return hit
+    const slash = path.lastIndexOf('/')
+    const parent = ensureDir(slash >= 0 ? path.slice(0, slash) : '')
+    const node: DirNode = { kind: 'dir', name: slash >= 0 ? path.slice(slash + 1) : path, path, children: [] }
+    parent.children.push(node)
+    index.set(path, node)
+    return node
   }
-  return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b))
+
+  for (const d of dirs) ensureDir(d)
+  for (const p of pages) {
+    const slash = p.path.lastIndexOf('/')
+    const name = slash >= 0 ? p.path.slice(slash + 1) : p.path
+    ensureDir(slash >= 0 ? p.path.slice(0, slash) : '').children.push({ kind: 'file', name, path: p.path, page: p })
+  }
+
+  const sort = (d: DirNode) => {
+    d.children.sort((a, b) => (a.kind !== b.kind ? (a.kind === 'dir' ? -1 : 1) : a.name.localeCompare(b.name)))
+    d.children.forEach((c) => c.kind === 'dir' && sort(c))
+  }
+  sort(root)
+  return root
 }
 
 interface Props {
   selected: string | null
   onSelect: (path: string) => void
-  onNew: () => void
+  onNew: (initialPath?: string) => void
 }
 
 export default function Sidebar({ selected, onSelect, onNew }: Props) {
   const pages = usePages()
+  const dirs = useDirs()
+  const createDir = useCreateDir()
   const raw = useRaw()
   const upload = useUploadRaw()
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
+  const [newDirParent, setNewDirParent] = useState<string | null>(null) // 인라인 폴더 입력 대상 ('' = 루트)
+  const [newDirName, setNewDirName] = useState('')
   const [rawModule, setRawModule] = useState('')
   const [rawName, setRawName] = useState('')
   const [rawBody, setRawBody] = useState('')
+
+  const tree = buildTree(pages.data ?? [], dirs.data ?? [])
+
+  const toggle = (path: string) =>
+    setCollapsed((s) => {
+      const n = new Set(s)
+      n.has(path) ? n.delete(path) : n.add(path)
+      return n
+    })
+
+  const openNewDir = (parent: string) => {
+    setCollapsed((s) => {
+      const n = new Set(s)
+      n.delete(parent) // 부모 폴더 펼쳐 입력칸이 보이게
+      return n
+    })
+    setNewDirParent(parent)
+    setNewDirName('')
+  }
+
+  const submitNewDir = () => {
+    const name = newDirName.trim()
+    if (!name) return
+    const parent = newDirParent ?? ''
+    createDir.mutate(parent ? `${parent}/${name}` : name, {
+      onSuccess: () => {
+        setNewDirParent(null)
+        setNewDirName('')
+      },
+    })
+  }
+
+  const newDirInput = (parent: string, depth: number) =>
+    newDirParent === parent ? (
+      <div className="tree-row" style={{ paddingLeft: depth * 14 + 8 }}>
+        <span className="tree-chevron" />
+        <input
+          autoFocus
+          className="newdir-input"
+          placeholder="새 폴더 이름"
+          value={newDirName}
+          onChange={(e) => setNewDirName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') submitNewDir()
+            else if (e.key === 'Escape') setNewDirParent(null)
+          }}
+          onBlur={() => setNewDirParent(null)}
+        />
+      </div>
+    ) : null
+
+  const renderNodes = (nodes: TreeNode[], depth: number) =>
+    nodes.map((node) =>
+      node.kind === 'dir' ? (
+        <div key={'d:' + node.path}>
+          <div
+            className="tree-row tree-folder"
+            style={{ paddingLeft: depth * 14 + 8 }}
+            onClick={() => toggle(node.path)}
+            title={node.path}
+          >
+            <span className="tree-chevron">{collapsed.has(node.path) ? '▸' : '▾'}</span>
+            <span className="tree-name">{node.name}</span>
+            <span className="tree-actions">
+              <button
+                title="이 폴더에 새 페이지"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onNew(node.path + '/')
+                }}
+              >
+                ＋
+              </button>
+              <button
+                title="이 폴더에 새 폴더"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  openNewDir(node.path)
+                }}
+              >
+                📁
+              </button>
+            </span>
+          </div>
+          {!collapsed.has(node.path) && (
+            <>
+              {newDirInput(node.path, depth + 1)}
+              {renderNodes(node.children, depth + 1)}
+            </>
+          )}
+        </div>
+      ) : (
+        <div
+          key={'f:' + node.path}
+          className={'tree-row tree-file' + (node.path === selected ? ' active' : '')}
+          style={{ paddingLeft: depth * 14 + 8 }}
+          onClick={() => onSelect(node.path)}
+          title={node.path}
+        >
+          <span className="tree-chevron" />
+          <span className="badge">{node.page.type}</span>
+          <span className="tree-name">{node.page.title}</span>
+        </div>
+      ),
+    )
 
   return (
     <aside className="sidebar">
       <div className="side-head">
         <strong>페이지</strong>
-        <button onClick={onNew}>+ 새 페이지</button>
+        <span className="head-actions">
+          <button title="새 페이지" onClick={() => onNew()}>
+            ＋ 페이지
+          </button>
+          <button title="새 폴더" onClick={() => openNewDir('')}>
+            ＋ 폴더
+          </button>
+        </span>
       </div>
 
       {pages.isLoading && <p className="muted">로딩…</p>}
       {pages.error && <p className="err">목록 오류: {String(pages.error)}</p>}
-      {pages.data &&
-        groupByModule(pages.data).map(([mod, items]) => (
-          <div key={mod} className="tree-group">
-            <div className="tree-mod">{mod}</div>
-            {items.map((p) => (
-              <button
-                key={p.path}
-                className={'tree-item' + (p.path === selected ? ' active' : '')}
-                onClick={() => onSelect(p.path)}
-                title={p.path}
-              >
-                <span className="badge">{p.type}</span> {p.title}
-              </button>
-            ))}
-          </div>
-        ))}
+      {createDir.error && <p className="err">{String(createDir.error)}</p>}
+      <div className="tree">
+        {newDirInput('', 0)}
+        {renderNodes(tree.children, 0)}
+      </div>
 
       <div className="side-head">
         <strong>raw (불변)</strong>

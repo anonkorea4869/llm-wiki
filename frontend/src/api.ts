@@ -38,6 +38,20 @@ export async function deletePage(path: string) {
   return jsonOrThrow(await fetch(`${BASE}/pages/${path}`, { method: 'DELETE' }))
 }
 
+export async function listDirs(): Promise<string[]> {
+  return (await jsonOrThrow(await fetch(`${BASE}/dirs`))).dirs
+}
+
+export async function createDir(path: string) {
+  return jsonOrThrow(
+    await fetch(`${BASE}/dirs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path }),
+    }),
+  )
+}
+
 export async function listRaw(): Promise<RawEntry[]> {
   return (await jsonOrThrow(await fetch(`${BASE}/raw`))).raw
 }

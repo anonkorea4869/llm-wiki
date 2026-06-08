@@ -64,3 +64,46 @@ def test_add_raw_is_create_only():
     assert any(r["path"] == "modules/payments/raw/new.md" for r in wiki_store.list_raw())
     with pytest.raises(WikiPathError):
         wiki_store.add_raw("payments", "new.md", "again")
+
+
+def test_list_dirs_excludes_raw_and_hidden():
+    from app.config import WIKI_DATA_DIR
+
+    (WIKI_DATA_DIR / ".obsidian").mkdir(exist_ok=True)  # 숨김 디렉토리
+    dirs = wiki_store.list_dirs()
+    assert "modules" in dirs
+    assert "modules/payments" in dirs
+    assert "_shared/concepts" in dirs
+    assert "modules/payments/raw" not in dirs
+    assert ".obsidian" not in dirs
+
+
+def test_make_dir_creates_and_is_idempotent():
+    out = wiki_store.make_dir("modules/payments/features")
+    assert out["path"] == "modules/payments/features"
+    assert "modules/payments/features" in wiki_store.list_dirs()
+    wiki_store.make_dir("modules/payments/features")  # 이미 있어도 OK
+
+
+def test_make_dir_rejects_traversal():
+    with pytest.raises(WikiPathError):
+        wiki_store.make_dir("../escape")
+
+
+def test_make_dir_rejects_raw():
+    with pytest.raises(WikiPathError):
+        wiki_store.make_dir("modules/payments/raw")
+    with pytest.raises(WikiPathError):
+        wiki_store.make_dir("modules/foo/raw/bar")
+
+
+def test_make_dir_rejects_hidden():
+    with pytest.raises(WikiPathError):
+        wiki_store.make_dir(".git")
+    with pytest.raises(WikiPathError):
+        wiki_store.make_dir("modules/.hidden")
+
+
+def test_make_dir_rejects_root():
+    with pytest.raises(WikiPathError):
+        wiki_store.make_dir("")

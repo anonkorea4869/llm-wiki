@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routers import pages, query, raw, search
+from .routers import dirs, pages, query, raw, search
 
 app = FastAPI(title="LLM Wiki API")
 
@@ -22,4 +22,5 @@ def health():
 app.include_router(pages.router)
 app.include_router(search.router)
 app.include_router(raw.router)
+app.include_router(dirs.router)
 app.include_router(query.router)

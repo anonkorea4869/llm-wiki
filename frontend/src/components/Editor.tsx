@@ -7,6 +7,7 @@ import Markdown from './Markdown'
 
 interface Props {
   path: string | null // null => 새 페이지
+  initialPath?: string // 새 페이지일 때 경로 입력 초기값 (폴더의 +페이지)
   onSaved: (path: string) => void
   onDeleted: () => void
   onCancel: () => void
@@ -16,19 +17,21 @@ interface Props {
 const NEW_TEMPLATE =
   '---\ntype: overview\nmodule: \naudience: newcomer\ntitle: \nstatus: draft\nupdated: 2026-06-08\n---\n\n'
 
-export default function Editor({ path, onSaved, onDeleted, onCancel, onNavigate }: Props) {
+export default function Editor({ path, initialPath, onSaved, onDeleted, onCancel, onNavigate }: Props) {
   const isNew = path === null
   const existing = usePage(path)
   const pages = usePages()
   const save = useSavePage()
   const del = useDeletePage()
-  const [draftPath, setDraftPath] = useState('modules//')
+  const [draftPath, setDraftPath] = useState(initialPath ?? 'modules//')
   const [content, setContent] = useState('')
 
   useEffect(() => {
-    if (isNew) setContent(NEW_TEMPLATE)
-    else if (existing.data) setContent(existing.data.source)
-  }, [isNew, existing.data])
+    if (isNew) {
+      setContent(NEW_TEMPLATE)
+      setDraftPath(initialPath ?? 'modules//')
+    } else if (existing.data) setContent(existing.data.source)
+  }, [isNew, existing.data, initialPath])
 
   const targetPath = isNew ? draftPath : path!
 

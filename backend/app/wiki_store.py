@@ -38,6 +38,10 @@ def _is_raw(rel: str) -> bool:
     return "raw" in Path(rel).parts
 
 
+def _is_hidden(rel: str) -> bool:
+    return any(part.startswith(".") for part in Path(rel).parts)
+
+
 def _is_page_file(p: Path) -> bool:
     if p.suffix != ".md":
         return False
@@ -121,6 +125,33 @@ def delete_page(rel: str) -> dict:
         raise FileNotFoundError(rel)
     p.unlink()
     return {"path": rp, "deleted": True}
+
+
+def list_dirs() -> list[str]:
+    """위키 페이지 영역의 모든 디렉토리(상대경로, 정렬). raw·숨김 디렉토리는 제외 — 빈 폴더 표시용."""
+    out = [
+        _rel(p)
+        for p in WIKI_DATA_DIR.rglob("*")
+        if p.is_dir() and not _is_raw(_rel(p)) and not _is_hidden(_rel(p))
+    ]
+    out.sort()
+    return out
+
+
+def make_dir(rel: str) -> dict:
+    """위키 디렉토리 생성 (이미 있으면 그대로 OK). raw·숨김·루트 경로는 거부."""
+    p = _resolve(rel)
+    rp = _rel(p)
+    if rp in ("", "."):
+        raise WikiPathError("디렉토리 경로가 비어 있음")
+    if _is_raw(rp):
+        raise WikiPathError("raw 디렉토리는 만들 수 없음 (raw는 불변)")
+    if _is_hidden(rp):
+        raise WikiPathError("숨김 디렉토리는 만들 수 없음")
+    if p.exists() and not p.is_dir():
+        raise WikiPathError("같은 경로에 파일이 있음")
+    p.mkdir(parents=True, exist_ok=True)
+    return {"path": rp}
 
 
 def catalog_text() -> str:

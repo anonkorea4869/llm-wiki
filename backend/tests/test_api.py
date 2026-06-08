@@ -41,3 +41,12 @@ def test_search_endpoint():
 def test_raw_list_and_upload():
     assert client.post("/api/raw", json={"module": "payments", "filename": "up.md", "content": "raw"}).status_code == 200
     assert any(x["path"] == "modules/payments/raw/up.md" for x in client.get("/api/raw").json()["raw"])
+
+
+def test_dirs_list_and_create():
+    assert client.post("/api/dirs", json={"path": "modules/payments/cases"}).status_code == 200
+    assert "modules/payments/cases" in client.get("/api/dirs").json()["dirs"]
+
+
+def test_dir_create_raw_rejected():
+    assert client.post("/api/dirs", json={"path": "modules/payments/raw"}).status_code == 400
